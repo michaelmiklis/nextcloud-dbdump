@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>dbdump</id>
+	<name>Database Dump</name>
+	<name lang="de">Datenbank-Dump</name>
+	<summary>Scheduled database dumps using the Nextcloud cron</summary>
+	<summary lang="de">Regelmäßige Datenbank-Dumps über den Nextcloud-Cron</summary>
+	<description><![CDATA[Regularly writes a compressed dump of the Nextcloud database (MySQL/MariaDB or SQLite) to a directory on the server and keeps a configurable number of dumps.]]></description>
+	<description lang="de"><![CDATA[Legt regelmäßig einen komprimierten Dump der Nextcloud-Datenbank (MySQL/MariaDB oder SQLite) in einem Verzeichnis auf dem Server ab und bewahrt eine einstellbare Anzahl davon auf.]]></description>
+	<version>1.0.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>Michael Miklis</author>
+	<namespace>DbDump</namespace>
+	<category>tools</category>
+	<bugs>https://example.com/dbdump/issues</bugs>
+	<dependencies>
+		<php min-version="8.3" max-version="8.5"/>
+		<database>mysql</database>
+		<database>sqlite</database>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\DbDump\BackgroundJob\DumpJob</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\DbDump\Command\Run</command>
+		<command>OCA\DbDump\Command\Status</command>
+	</commands>
+	<settings>
+		<admin>OCA\DbDump\Settings\Admin</admin>
+		<admin-section>OCA\DbDump\Settings\AdminSection</admin-section>
+	</settings>
+</info>

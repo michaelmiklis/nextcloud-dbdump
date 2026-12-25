@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#dbdump form {
+	display: grid;
+	grid-template-columns: max-content minmax(200px, 500px);
+	gap: 8px 16px;
+	align-items: center;
+	margin-block: 16px;
+}
+
+#dbdump input,
+#dbdump select {
+	width: 100%;
+	margin: 0;
+}
+
+#dbdump [hidden] {
+	display: none;
+}
+
+#dbdump h3 {
+	margin-block: 24px 8px;
+	font-weight: bold;
+}
+
+#dbdump .dbdump-actions {
+	grid-column: 1 / -1;
+}
+
+#dbdump .dbdump-note {
+	max-width: 700px;
+	margin-block: 8px;
+	padding: 8px 12px;
+	border-inline-start: 4px solid var(--color-warning);
+	overflow-wrap: anywhere;
+}
+
+#dbdump .dbdump-note--error {
+	border-color: var(--color-error);
+}
+
+#dbdump .dbdump-error {
+	color: var(--color-error-text);
+}
+
+#dbdump th,
+#dbdump td {
+	padding: 4px 16px 4px 0;
+	text-align: start;
+}
+
+#dbdump code {
+	user-select: all;
+}
+
+@media (max-width: 600px) {
+	#dbdump form {
+		grid-template-columns: 1fr;
+	}
+}
