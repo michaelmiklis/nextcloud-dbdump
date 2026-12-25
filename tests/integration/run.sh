@@ -60,7 +60,7 @@ CREATE TABLE oc_dbdump_test (
 	t LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
 	b LONGBLOB NULL, v VARBINARY(20) NULL, bits BIT(10) NULL,
 	d DECIMAL(30,10) NULL, f DOUBLE NULL, ts TIMESTAMP NULL, dt DATETIME(6) NULL,
-	g INT AS (id * 2) VIRTUAL, s INT AS (id * 3) STORED,
+	g INT AS (`odd ``name` * 2) VIRTUAL, s INT AS (`odd ``name` * 3) STORED,
 	`odd ``name` INT DEFAULT 5,
 	FOREIGN KEY (parent) REFERENCES oc_dbdump_parent (id)
 ) ENGINE=InnoDB;
