@@ -40,10 +40,15 @@ docker run -d --name dbdump-test-mysql --network dbdump-test -p 127.0.0.1:8081:8
 
 for service in mysql sqlite; do
 	(
+		# "installed: true" is reported before the installer has created the first files.
+		# The entrypoint only replaces itself with Apache once everything is finished.
+		ready=0
 		for _ in $(seq 90); do
-			occ "$service" status 2>/dev/null | grep 'installed: true' >/dev/null && break
+			[ "$(in_container "$service" cat /proc/1/comm </dev/null 2>/dev/null)" = apache2 ] && ready=1 && break
 			sleep 2
 		done
+		[ "$ready" = 1 ] || fail "$service: container did not become ready"
+		occ "$service" status | grep 'installed: true' >/dev/null || fail "$service: Nextcloud is not installed"
 		docker exec -i -u www-data "dbdump-test-$service" tar xzf - -C custom_apps < build/dbdump.tar.gz
 		occ "$service" app:enable dbdump
 	) &
@@ -88,10 +93,18 @@ check_mysql() {
 	echo "$output"
 	[[ $output == *"method $expected)"* ]] || fail "$method: unexpected method"
 	file=${output%% (*}
+	checksums nextcloud > build/source.txt
+	diff build/before.txt build/source.txt || fail "$method: the source database changed during the test"
 	sql -e 'DROP DATABASE IF EXISTS restored; CREATE DATABASE restored'
 	in_container mysql gunzip -c "$file" | sql restored
 	checksums restored > build/after.txt
-	diff build/before.txt build/after.txt || fail "$method: restored data differs"
+	if ! diff build/before.txt build/after.txt; then
+		for database in nextcloud restored; do
+			in_container db mariadb-dump -uroot -proot-test --skip-extended-insert --skip-comments --hex-blob "$database" > "build/$database.sql"
+		done
+		diff build/nextcloud.sql build/restored.sql | cut -c1-300 | head -n 40 || true
+		fail "$method: restored data differs"
+	fi
 	[ "$(wc -l < build/before.txt)" -gt 50 ] || fail 'too few tables compared'
 	echo "OK: $method restored identically ($(wc -l < build/before.txt | tr -d ' ') tables)"
 }
