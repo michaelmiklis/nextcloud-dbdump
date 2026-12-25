@@ -13,7 +13,7 @@
 	<author>Michael Miklis</author>
 	<namespace>DbDump</namespace>
 	<category>tools</category>
-	<bugs>https://example.com/dbdump/issues</bugs>
+	<bugs>https://github.com/michaelmiklis/nextcloud-dbdump/issues</bugs>
 	<dependencies>
 		<php min-version="8.3" max-version="8.5"/>
 		<database>mysql</database>

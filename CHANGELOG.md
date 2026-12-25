@@ -2,4 +2,4 @@
 
 ## 1.0.0
 
-- Erste Version: zeitgesteuerte Dumps für MySQL/MariaDB und SQLite, Aufbewahrung, Admin-Seite, occ-Befehle
+- Initial version: scheduled dumps for MySQL/MariaDB and SQLite, retention, admin page, occ commands

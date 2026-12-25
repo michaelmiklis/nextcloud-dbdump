@@ -41,7 +41,7 @@ docker run -d --name dbdump-test-mysql --network dbdump-test -p 127.0.0.1:8081:8
 for service in mysql sqlite; do
 	(
 		for _ in $(seq 90); do
-			occ "$service" status 2>/dev/null | grep -q 'installed: true' && break
+			occ "$service" status 2>/dev/null | grep 'installed: true' >/dev/null && break
 			sleep 2
 		done
 		docker exec -i -u www-data "dbdump-test-$service" tar xzf - -C custom_apps < build/dbdump.tar.gz
@@ -108,14 +108,14 @@ check_mysql auto native
 echo '== Nextcloud on the restored database'
 sql -e "GRANT ALL ON restored.* TO 'nextcloud'@'%'"
 occ mysql config:system:set dbname --value=restored >/dev/null
-occ mysql user:list | grep -q admin || fail 'Nextcloud does not work with the restored database'
+occ mysql user:list | grep admin >/dev/null || fail 'Nextcloud does not work with the restored database'
 occ mysql config:system:set dbname --value=nextcloud >/dev/null
 echo 'OK'
 
 echo '== SQLite'
 output=$(occ sqlite dbdump:run) || fail "$output"
 echo "$output"
-in_container sqlite sh -c "gunzip -c '${output%% (*}'" | head -c 15 | grep -q 'SQLite format 3' || fail 'not an SQLite database'
+in_container sqlite sh -c "gunzip -c '${output%% (*}' | head -c 15" | grep 'SQLite format 3' >/dev/null || fail 'not an SQLite database'
 
 echo '== Cron and retention'
 for service in mysql sqlite; do
