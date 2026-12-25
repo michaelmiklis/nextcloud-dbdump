@@ -10,15 +10,38 @@ This app uses the Nextcloud cron to regularly write a compressed dump of the Nex
 
 ## Installation
 
-Run in the Nextcloud directory (use `apps` if there is no `custom_apps`):
+Run all commands in the Nextcloud directory, as the user that owns `config/config.php`.
+
+### Shared hosting (SSH without `sudo`)
 
 ```sh
 curl -fL https://github.com/michaelmiklis/nextcloud-dbdump/releases/latest/download/dbdump.tar.gz -o /tmp/dbdump.tar.gz
-sudo -u www-data tar -xzf /tmp/dbdump.tar.gz -C custom_apps
-sudo -u www-data php occ app:enable dbdump
+tar -xzf /tmp/dbdump.tar.gz -C apps
+php occ app:enable dbdump
+php occ dbdump:run       # create the first dump
+php occ dbdump:status
 ```
 
-To update, replace the old `dbdump` folder with the new one and run `occ upgrade`. Existing dumps are kept when the app is disabled or removed.
+If the website runs as a different user than your SSH login, do not create the first dump with `occ`. The dump directory is only accessible to the user that creates it, so scheduled dumps would fail. Compare the owners with `ls -ld config/config.php data data/nextcloud.log`.
+
+### Server with `sudo`
+
+```sh
+curl -fL https://github.com/michaelmiklis/nextcloud-dbdump/releases/latest/download/dbdump.tar.gz -o /tmp/dbdump.tar.gz
+sudo -u www-data tar -xzf /tmp/dbdump.tar.gz -C apps
+sudo -u www-data php occ app:enable dbdump
+sudo -u www-data php occ dbdump:run
+```
+
+### Which app directory?
+
+`apps` is the default. Use `custom_apps` if it exists, as in the official Docker image. Do not create it yourself: Nextcloud ignores it unless it is listed in `apps_paths` in `config.php`.
+
+### Update
+
+Replace the old `dbdump` folder with the new one and run `php occ upgrade`. Existing dumps are kept when the app is disabled or removed.
+
+This version only supports Nextcloud 35. Nextcloud disables the app when it is upgraded to 36, and no more dumps are created until a compatible version is installed.
 
 ## Configuration
 
@@ -41,8 +64,15 @@ The app creates an `.htaccess` file in the chosen directory that blocks web acce
 
 ### Schedule
 
-- Background jobs should be set to **Cron**. With AJAX or Webcron, large dumps may hit the time limit.
-- With an interval of 24 hours or more, the dump runs in the maintenance window if `maintenance_window_start` is set in `config.php`.
+- Background jobs should be set to **Cron**, for example with this `crontab -e` entry. Nextcloud switches to this mode on the first run:
+
+  ```
+  */5 * * * * php -f /path/to/nextcloud/cron.php
+  ```
+
+- If your host can only call URLs, run `php occ background:webcron` and have `https://<your-domain>/cron.php` called every 5 minutes. Each call only processes one job, so dumps may be delayed, and large dumps may hit the time limit. The admin page keeps showing a warning in this mode.
+- **AJAX** is unreliable, because jobs only run while somebody uses Nextcloud in the browser.
+- With an interval of 24 hours or more, the dump runs in the maintenance window if `maintenance_window_start` is set in `config.php`. This only applies to the mode Cron.
 - If the interval is lowered from 24 hours or more to less than 24 hours using `occ`, the job stays bound to the maintenance window. Use the web interface for this change.
 
 ### Methods for MySQL/MariaDB
